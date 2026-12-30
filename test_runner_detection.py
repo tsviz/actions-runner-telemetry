@@ -160,6 +160,7 @@ class TestDetectRunnerType(unittest.TestCase):
         # Should match to linux-4-core based on specs (4-core, 16GB - standard runners are only 2-core)
         self.assertEqual(result, 'linux-4-core')
     
+    @patch.dict(os.environ, {'HOSTING_TYPE': 'self-hosted'})
     def test_self_hosted_runner_fallback(self):
         """Test fallback for self-hosted runner with non-standard specs."""
         data = {
