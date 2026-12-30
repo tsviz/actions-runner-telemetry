@@ -32158,14 +32158,6 @@ module.exports = require("node:fs");
 
 /***/ }),
 
-/***/ 1455:
-/***/ ((module) => {
-
-"use strict";
-module.exports = require("node:fs/promises");
-
-/***/ }),
-
 /***/ 7067:
 /***/ ((module) => {
 
@@ -32206,14 +32198,6 @@ module.exports = require("node:os");
 
 /***/ }),
 
-/***/ 6760:
-/***/ ((module) => {
-
-"use strict";
-module.exports = require("node:path");
-
-/***/ }),
-
 /***/ 643:
 /***/ ((module) => {
 
@@ -32243,14 +32227,6 @@ module.exports = require("node:querystring");
 
 "use strict";
 module.exports = require("node:stream");
-
-/***/ }),
-
-/***/ 6193:
-/***/ ((module) => {
-
-"use strict";
-module.exports = require("node:string_decoder");
 
 /***/ }),
 
@@ -32638,7 +32614,7 @@ async function uploadArtifacts(workspace, artifactName) {
   try {
     // @actions/artifact v2+ API
     // Signature: uploadArtifact(name, files, rootDirectory, options?)
-    const { DefaultArtifactClient } = await __nccwpck_require__.e(/* import() */ 532).then(__nccwpck_require__.bind(__nccwpck_require__, 8532));
+    const { DefaultArtifactClient } = await Promise.all(/* import() */[__nccwpck_require__.e(334), __nccwpck_require__.e(920)]).then(__nccwpck_require__.bind(__nccwpck_require__, 8532));
     const client = new DefaultArtifactClient();
     
     const uploadResponse = await client.uploadArtifact(

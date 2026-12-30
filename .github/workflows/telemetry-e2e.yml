@@ -16,6 +16,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set Up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verify Artifact Archive Compatibility
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+
       - name: Start Telemetry
         uses: ./
         with:
@@ -145,6 +155,8 @@ jobs:
         with:
           mode: stop
           enabled: true
+          upload-artifacts: true
+          artifact-name: integrated-upload-${{ matrix.os }}
 
       - name: Upload Telemetry Artifacts
         if: always()
@@ -157,3 +169,33 @@ jobs:
             telemetry-raw.json
             telemetry-samples.csv
             telemetry-summary.json
+
+  verify-integrated-uploads:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Built-In Uploads
+        uses: actions/download-artifact@v4
+        with:
+          pattern: integrated-upload-*
+          path: integrated-uploads
+
+      - name: Verify All Platform Reports
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          reports = (
+              'telemetry-report.md',
+              'telemetry-dashboard.html',
+              'telemetry-raw.json',
+              'telemetry-samples.csv',
+              'telemetry-summary.json',
+          )
+          for platform in ('ubuntu-latest', 'macos-latest', 'windows-latest'):
+              artifact = Path('integrated-uploads') / f'integrated-upload-{platform}'
+              for name in reports:
+                  report = artifact / name
+                  assert report.is_file() and report.stat().st_size > 0, report
+              print(f'{platform}: all five uploaded reports verified')
+          PY
