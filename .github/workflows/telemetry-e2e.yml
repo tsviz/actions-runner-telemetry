@@ -211,13 +211,13 @@ jobs:
               for name in reports:
                   report = artifact / name
                   assert report.is_file() and report.stat().st_size > 0, report
-                summary = json.loads((artifact / 'telemetry-summary.json').read_text())
-                assert summary['schema_version'] == 1, summary
-                assert summary['collection_mode'] == 'continuous', summary
-                assert summary['github_context']['workload_key'] == f'e2e-{platform}-v1', summary
-                assert len(summary['github_context']['sha']) == 40, summary
-                assert summary['runner']['cpu_cores'] > 0, summary
-                assert summary['runner']['memory_total_mb'] > 0, summary
-                assert summary['runner']['arch'] in ('X64', 'ARM64'), summary
+              summary = json.loads((artifact / 'telemetry-summary.json').read_text())
+              assert summary['schema_version'] == 1, summary
+              assert summary['collection_mode'] == 'continuous', summary
+              assert summary['github_context']['workload_key'] == f'e2e-{platform}-v1', summary
+              assert len(summary['github_context']['sha']) == 40, summary
+              assert summary['runner']['cpu_cores'] > 0, summary
+              assert summary['runner']['memory_total_mb'] > 0, summary
+              assert summary['runner']['arch'] in ('X64', 'ARM64'), summary
               print(f'{platform}: all five uploaded reports verified')
           PY
