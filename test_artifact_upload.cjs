@@ -25,6 +25,55 @@ test('unused file expansion fails explicitly instead of falling back to glob', (
   }
 });
 
+test('post action uploads existing reports after an explicit stop without regenerating them', () => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'telemetry-post-upload-'));
+  try {
+    const reports = ['telemetry-report.md', 'telemetry-dashboard.html', 'telemetry-raw.json', 'telemetry-samples.csv', 'telemetry-summary.json'];
+    for (const report of reports) fs.writeFileSync(path.join(workspace, report), 'existing report\n');
+    fs.writeFileSync(path.join(workspace, '.telemetry_data.json'), '{"samples":[]}');
+    fs.writeFileSync(path.join(workspace, '.telemetry_report_done'), 'already generated');
+    const outputFile = path.join(workspace, 'outputs');
+    for (const settings of [
+      { input: 'false', state: 'true', uploads: true },
+      { input: 'true', state: '', uploads: true },
+      { input: 'false', state: 'false', uploads: false }
+    ]) {
+      fs.writeFileSync(outputFile, '');
+      const result = spawnSync(process.execPath, [path.join(__dirname, 'src/post.js')], {
+        cwd: workspace,
+        encoding: 'utf8',
+        timeout: 15000,
+        env: {
+          ...process.env,
+          GITHUB_WORKSPACE: workspace,
+          GITHUB_OUTPUT: outputFile,
+          ACTIONS_RUNTIME_TOKEN: '',
+          ACTIONS_RUNTIME_URL: '',
+          ACTIONS_RESULTS_URL: '',
+          INPUT_ENABLED: 'true',
+          'INPUT_UPLOAD-ARTIFACTS': settings.input,
+          'INPUT_ARTIFACT-NAME': 'explicit-stop-reports',
+          'STATE_upload-artifacts': settings.state,
+          'STATE_artifact-name': ''
+        }
+      });
+      assert.equal(result.status, 0, result.stderr || String(result.error));
+      assert.doesNotMatch(result.stdout, /Generating Telemetry Report/);
+      if (settings.uploads) {
+        assert.match(result.stdout, /Uploading 5 telemetry files as artifact: explicit-stop-reports/);
+        assert.match(result.stdout, /ACTIONS_RUNTIME_TOKEN/);
+      } else {
+        assert.doesNotMatch(result.stdout, /Uploading .*telemetry files/);
+      }
+      assert.equal(fs.readFileSync(outputFile, 'utf8').trim().split('\n').length, 5);
+      assert.equal(fs.readFileSync(path.join(workspace, '.telemetry_report_done'), 'utf8'), 'already generated');
+      for (const report of reports) assert.equal(fs.readFileSync(path.join(workspace, report), 'utf8'), 'existing report\n');
+    }
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
 test('artifact client archives explicit paths without interpreting patterns', async () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'telemetry-archive-'));
   try {

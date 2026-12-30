@@ -32666,18 +32666,17 @@ async function uploadArtifacts(workspace, artifactName) {
   // Scope lock to this run/workspace to avoid stale locks on self-hosted runners
   const lockFile = path.join(workspace, '.telemetry_report_done');
   if (fs.existsSync(lockFile)) {
-    log('🔍 Runner Telemetry - Report already generated (skipping duplicate post)');
-    return;
+    log('🔍 Runner Telemetry - Report already generated (skipping duplicate generation)');
+  } else {
+    log('::group::📊 Generating Telemetry Report');
+    stopCollectorIfRunning();
+    await runPy('telemetry_collector.py', ['stop']);
+    await runPy('generate_report.py');
+    log('::endgroup::');
+    log('✅ Telemetry report generated');
+
+    try { fs.writeFileSync(lockFile, String(Date.now())); } catch (_) {}
   }
-
-  log('::group::📊 Generating Telemetry Report');
-  stopCollectorIfRunning();
-  await runPy('telemetry_collector.py', ['stop']);
-  await runPy('generate_report.py');
-  log('::endgroup::');
-  log('✅ Telemetry report generated');
-
-  try { fs.writeFileSync(lockFile, String(Date.now())); } catch (_) {}
 
   // Expose outputs for downstream steps
   appendOutput('report-path', path.join(workspace, 'telemetry-report.md'));

@@ -136,6 +136,20 @@ jobs:
 
 Done. The report appears in your workflow summary when the job finishes.
 
+## Versioning and Releases
+
+- `@v1` tracks the latest validated stable V1 release and is the recommended moving reference.
+- `@latest` tracks the latest validated stable release across major versions and may introduce breaking changes when a new major is released.
+- Full version tags such as `@v1.7.5` are immutable. Pin a full commit SHA when you need the strongest reproducibility guarantee.
+
+Maintainers bump the package and lockfile versions together, commit the built action,
+and require the Telemetry E2E workflow to pass on that exact commit, including the
+Windows, macOS, Linux, and built-in artifact upload checks. Then create a new
+annotated full version tag and publish its GitHub Release. Only after a successful
+stable release, move `v1` and `latest` to the same validated commit and mark that
+GitHub Release as latest. Never move an existing full version tag or promote a
+prerelease to the stable aliases. Updating aliases does not create another release.
+
 ## Prerequisites
 
 This action requires **Python 3.x** to be available on the runner.

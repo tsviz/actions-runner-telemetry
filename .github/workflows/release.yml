@@ -3,7 +3,7 @@ name: Create Release
 on:
   push:
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
 
 permissions:
   contents: write
@@ -128,17 +128,11 @@ jobs:
 
           ### What's New in v${{ steps.version.outputs.version }}
 
-          - ✅ Security updates for lodash, fast-xml-parser, minimatch, brace-expansion, and undici
-          - ✅ Updated artifact uploads to the maintained `@actions/artifact` v6 client
-          - ✅ Node.js 24 runtime support for the V1 action
-          - ✅ Accurate `ubuntu-slim` detection, pricing, and upgrade recommendations
-          - ✅ Cost optimization analysis with overutilization detection
-          - ✅ Improved scoring logic (Grade D for jobs exceeding runner capacity)
-          - ✅ GitHub pricing documentation integration
-          - ✅ Robust JSON parsing with error recovery
-          - ✅ Enhanced optimization strategy recommendations
-          - ✅ Action version field in action.yml
-          - ✅ Moving v1 tag for automatic updates
+          - Security updates for artifact-upload dependencies, including fast-xml-parser and undici.
+          - Removed the unused vulnerable glob dependency path from artifact uploads using an explicit-file-only archiver-utils variant.
+          - Fixed built-in artifact uploads being skipped after explicit stop mode had already generated the reports.
+          - Added archive compatibility regression tests and cross-platform verification of all five built-in artifact reports on Node.js 24.
+          - Documented immutable version tags and the moving v1 and latest aliases; alias updates no longer trigger duplicate releases.
 
           ### Previous Versions
 
