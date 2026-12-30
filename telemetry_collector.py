@@ -42,6 +42,35 @@ DATA_FILE = os.environ.get('TELEMETRY_DATA_FILE', _default_data_file)
 SAMPLE_INTERVAL = float(os.environ.get('TELEMETRY_INTERVAL', '2'))  # seconds
 
 
+def get_github_context():
+    fields = {
+        'repository': 'GITHUB_REPOSITORY',
+        'workflow': 'GITHUB_WORKFLOW',
+        'job': 'GITHUB_JOB',
+        'run_id': 'GITHUB_RUN_ID',
+        'run_number': 'GITHUB_RUN_NUMBER',
+        'actor': 'GITHUB_ACTOR',
+        'runner_os': 'RUNNER_OS',
+        'runner_name': 'RUNNER_NAME',
+        'repository_visibility': 'GITHUB_REPOSITORY_VISIBILITY',
+        'workflow_ref': 'GITHUB_WORKFLOW_REF',
+        'workflow_sha': 'GITHUB_WORKFLOW_SHA',
+        'sha': 'GITHUB_SHA',
+        'ref': 'GITHUB_REF',
+        'event_name': 'GITHUB_EVENT_NAME',
+        'run_attempt': 'GITHUB_RUN_ATTEMPT',
+        'runner_arch': 'RUNNER_ARCH',
+        'runner_environment': 'RUNNER_ENVIRONMENT',
+        'image_os': 'ImageOS',
+        'image_version': 'ImageVersion',
+    }
+    context = {name: os.environ.get(variable, 'N/A') for name, variable in fields.items()}
+    context['workload_key'] = os.environ.get(
+        'TELEMETRY_WORKLOAD_KEY', os.environ.get('INPUT_WORKLOAD-KEY', '')
+    )
+    return context
+
+
 # ============================================================================
 # PLATFORM-SPECIFIC IMPLEMENTATIONS
 # ============================================================================
@@ -1131,22 +1160,13 @@ def start_collection():
     
     # Initial metadata
     data = {
+        'collection_mode': 'continuous',
         'start_time': time.time(),
         'start_datetime': datetime.now().isoformat(),
         'interval': SAMPLE_INTERVAL,
         'samples': [],
         'initial_snapshot': initial_snapshot,
-        'github_context': {
-            'repository': os.environ.get('GITHUB_REPOSITORY', 'N/A'),
-            'workflow': os.environ.get('GITHUB_WORKFLOW', 'N/A'),
-            'job': os.environ.get('GITHUB_JOB', 'N/A'),
-            'run_id': os.environ.get('GITHUB_RUN_ID', 'N/A'),
-            'run_number': os.environ.get('GITHUB_RUN_NUMBER', 'N/A'),
-            'actor': os.environ.get('GITHUB_ACTOR', 'N/A'),
-            'runner_os': os.environ.get('RUNNER_OS', 'N/A'),
-            'runner_name': os.environ.get('RUNNER_NAME', 'N/A'),
-            'repository_visibility': os.environ.get('GITHUB_REPOSITORY_VISIBILITY', 'N/A'),
-        }
+        'github_context': get_github_context()
     }
     
     # Save initial data
@@ -1334,6 +1354,7 @@ def snapshot_collection():
     interval = int(os.environ.get('TELEMETRY_INTERVAL', '2'))
     
     data = {
+        'collection_mode': 'snapshot',
         'start_time': time.time(),
         'start_datetime': datetime.now().isoformat(),
         'interval': interval,
@@ -1343,17 +1364,7 @@ def snapshot_collection():
             'memory': get_memory_info(),
             'processes': get_top_processes(10)
         },
-        'github_context': {
-            'repository': os.environ.get('GITHUB_REPOSITORY', 'N/A'),
-            'workflow': os.environ.get('GITHUB_WORKFLOW', 'N/A'),
-            'job': os.environ.get('GITHUB_JOB', 'N/A'),
-            'run_id': os.environ.get('GITHUB_RUN_ID', 'N/A'),
-            'run_number': os.environ.get('GITHUB_RUN_NUMBER', 'N/A'),
-            'actor': os.environ.get('GITHUB_ACTOR', 'N/A'),
-            'runner_os': os.environ.get('RUNNER_OS', 'N/A'),
-            'runner_name': os.environ.get('RUNNER_NAME', 'N/A'),
-            'repository_visibility': os.environ.get('GITHUB_REPOSITORY_VISIBILITY', 'N/A'),
-        }
+        'github_context': get_github_context()
     }
     
     prev_cpu = prev_cpu_detailed = prev_disk = prev_net = prev_ctxt = None

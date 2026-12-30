@@ -30,6 +30,10 @@ inputs:
     description: "Name of the artifact when upload-artifacts is enabled. Defaults to 'runner-telemetry'."
     required: false
     default: "runner-telemetry"
+  workload-key:
+    description: "Explicit comparison key for advisory optimization. Include matrix variants, workload version, and cache state; leave empty to opt out."
+    required: false
+    default: ""
 outputs:
   report-path:
     description: "Path to the generated markdown telemetry report"

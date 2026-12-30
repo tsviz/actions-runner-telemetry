@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
+import json
 import os
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -57,6 +61,49 @@ def build_data(runner_name, runner_os, cpu_cores, mem_mb, duration_sec, interval
 
 
 class TestReportGeneration(unittest.TestCase):
+    def test_collector_captures_comparison_identity_from_environment(self):
+        environment = dict(os.environ)
+        environment.pop('TELEMETRY_WORKLOAD_KEY', None)
+        environment.update({
+            'INPUT_WORKLOAD-KEY': 'unit-tests-py311-warm-v1',
+            'GITHUB_SHA': 'a' * 40,
+            'GITHUB_WORKFLOW_REF': 'owner/repo/.github/workflows/test.yml@refs/heads/main',
+            'GITHUB_RUN_ATTEMPT': '2',
+            'RUNNER_ARCH': 'ARM64',
+            'ImageVersion': '20261230.1',
+        })
+        result = subprocess.run(
+            [sys.executable, '-c',
+             'import json; import telemetry_collector; '
+             'print(json.dumps(telemetry_collector.get_github_context()))'],
+            cwd=Path(__file__).parent, env=environment,
+            capture_output=True, text=True, check=True,
+        )
+        context = json.loads(result.stdout)
+        self.assertEqual(context['workload_key'], 'unit-tests-py311-warm-v1')
+        self.assertEqual(context['sha'], 'a' * 40)
+        self.assertEqual(context['run_attempt'], '2')
+        self.assertEqual(context['runner_arch'], 'ARM64')
+        self.assertEqual(context['image_version'], '20261230.1')
+        self.assertEqual(context['workflow_ref'], environment['GITHUB_WORKFLOW_REF'])
+
+    def test_summary_exports_additive_versioned_capacity_fields(self):
+        data = build_data('linux-8-core', 'Linux', 8, 32768, 20, 1, 'private')
+        with tempfile.TemporaryDirectory() as output_dir:
+            gr.export_csv_files(data, output_dir)
+            summary = json.loads(Path(output_dir, 'telemetry-summary.json').read_text())
+        self.assertEqual(summary['schema_version'], 1)
+        self.assertEqual(summary['runner']['cpu_cores'], 8)
+        self.assertEqual(summary['runner']['memory_total_mb'], 32768)
+        self.assertEqual(summary['runner']['os'], 'Linux')
+        self.assertEqual(summary['runner']['arch'], 'X64')
+        self.assertEqual(summary['memory']['max_used_mb'], 1638)
+        self.assertEqual(summary['github_context'], data['github_context'])
+        self.assertEqual(summary['sample_count'], 20)
+        self.assertEqual(summary['duration_seconds'], 20)
+        self.assertIn('avg', summary['cpu'])
+        self.assertIn('environment_signals', summary)
+
     def test_action_uses_node24(self):
         action_metadata = Path(__file__).with_name('action.yml').read_text(encoding='utf-8')
         self.assertIn('using: "node24"', action_metadata)

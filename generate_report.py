@@ -2922,9 +2922,19 @@ def export_csv_files(data, output_dir):
         hosting = detect_hosting_type(data)
         
         summary = {
+            'schema_version': 1,
+            'collection_mode': data.get('collection_mode', 'unknown'),
+            'started_at_epoch': data.get('start_time'),
             'duration_seconds': data.get('duration', 0),
             'sample_count': len(samples),
             'interval': data.get('interval', 2),
+            'runner': {
+                'cpu_cores': data.get('initial_snapshot', {}).get('cpu_count'),
+                'memory_total_mb': data.get('initial_snapshot', {}).get('memory', {}).get('total_mb'),
+                'os': data.get('github_context', {}).get('runner_os'),
+                'arch': data.get('github_context', {}).get('runner_arch'),
+                'is_github_hosted': hosting.get('is_github_hosted'),
+            },
             'cpu': {
                 'avg': sum(cpu_values) / len(cpu_values),
                 'max': max(cpu_values),
@@ -2934,6 +2944,7 @@ def export_csv_files(data, output_dir):
                 'avg': sum(mem_values) / len(mem_values),
                 'max': max(mem_values),
                 'min': min(mem_values),
+                'max_used_mb': max(s['memory']['used_mb'] for s in samples),
             },
             'load_1m': {
                 'avg': sum(load_values) / len(load_values),

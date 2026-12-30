@@ -1,0 +1,74 @@
+name: Runner Optimization Advisory
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_workflow:
+        description: Workflow filename containing instrumented jobs
+        required: true
+        default: telemetry-e2e.yml
+        type: string
+      baseline_sha:
+        description: Full commit SHA shared by comparable baseline runs
+        required: true
+        type: string
+      artifact_pattern:
+        description: Summary-only artifact names to download
+        required: true
+        default: telemetry-summary-*
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  advise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Trusted Advisor
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download Summary History
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_WORKFLOW: ${{ inputs.source_workflow }}
+          BASELINE_SHA: ${{ inputs.baseline_sha }}
+          ARTIFACT_PATTERN: ${{ inputs.artifact_pattern }}
+        shell: bash
+        run: |
+          [[ "$BASELINE_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || { echo 'A full commit SHA is required'; exit 1; }
+          mkdir -p downloaded-summaries
+          gh run list --repo "$GH_REPO" --workflow "$SOURCE_WORKFLOW" \
+            --commit "$BASELINE_SHA" --status success --limit 30 \
+            --json databaseId --jq '.[].databaseId' > "$RUNNER_TEMP/telemetry-run-ids"
+          while IFS= read -r run_id; do
+            if ! gh run download "$run_id" --repo "$GH_REPO" --pattern "$ARTIFACT_PATTERN" \
+              --dir "downloaded-summaries/$run_id"; then
+              echo "::warning::Could not download matching summaries for run $run_id; evidence may be incomplete"
+            fi
+          done < "$RUNNER_TEMP/telemetry-run-ids"
+
+      - name: Generate Advisory
+        run: |
+          python3 optimize_runners.py downloaded-summaries \
+            --candidates examples/runner-candidates.json
+          cat runner-advisory/runner-advisory.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Advisory
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-optimization-advisory
+          path: runner-advisory/
+          retention-days: 14
+          if-no-files-found: error
