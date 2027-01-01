@@ -128,11 +128,12 @@ jobs:
 
           ### What's New in v${{ steps.version.outputs.version }}
 
-          - Security updates for artifact-upload dependencies, including fast-xml-parser and undici.
-          - Removed the unused vulnerable glob dependency path from artifact uploads using an explicit-file-only archiver-utils variant.
-          - Fixed built-in artifact uploads being skipped after explicit stop mode had already generated the reports.
-          - Added archive compatibility regression tests and cross-platform verification of all five built-in artifact reports on Node.js 24.
-          - Documented immutable version tags and the moving v1 and latest aliases; alias updates no longer trigger duplicate releases.
+          - Added an optional Runner Optimization Advisor that compares independent, matching workload runs and proposes smaller allowlisted runners to benchmark.
+          - Added an optional workload-key input and additive summary metadata; existing telemetry modes, outputs, reports, and artifact uploads remain unchanged.
+          - Added conservative evidence checks for retries, duplicate runs, platform mismatches, short collections, CPU spikes, and memory headroom.
+          - Added a read-only, manually triggered history workflow and a clearly labeled synthetic demonstration with no measured savings claims.
+          - The advisor does not run automatically, modify workflows, provision runners, open PRs, or perform benchmarks. Candidate configuration and human validation are required.
+          - Verified report generation, artifact uploads, and runner detection across Linux, Windows, and macOS on Node.js 24.
 
           ### Previous Versions
 

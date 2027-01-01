@@ -5,9 +5,9 @@ benchmark proposals. It does not open PRs, run benchmarks, modify workflows, or
 claim validated savings. Caching, sharding, and redundant-CI detection are outside
 this MVP. Existing per-run report recommendations are separate from this advisor.
 
-The preview is on `main`, not in the existing `v1.7.5`, `v1`, or `latest` tags.
-Use a reviewed full commit SHA from `main` for a reproducible pilot. The example
-below uses `main` only to make the unreleased preview easy to try.
+This optional advisor is available starting with `v1.8.0`, within the v1 release
+line. Use the release's full commit SHA for a reproducible pilot. The example
+below pins `v1.8.0`; `v1` and `latest` follow the validated stable release.
 
 ## Synthetic Demo Without a Pilot Target
 
@@ -49,7 +49,7 @@ steps:
       python-version: '3.11'
 
   - name: Start Telemetry
-    uses: tsviz/actions-runner-telemetry@main
+    uses: tsviz/actions-runner-telemetry@v1.8.0
     with:
       interval: 2
       workload-key: unit-tests-python311-warm-cache-v1
@@ -59,7 +59,7 @@ steps:
 
   - name: Stop Telemetry
     if: always()
-    uses: tsviz/actions-runner-telemetry@main
+    uses: tsviz/actions-runner-telemetry@v1.8.0
     with:
       mode: stop
 

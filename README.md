@@ -23,14 +23,14 @@ No more guessing if your job is using the runner efficiently. Just add one line 
 
 ### Advisory Rightsizing Preview
 
-The preview on `main` can aggregate comparable telemetry summaries and propose
+Available since v1.8.0, the optional advisor can aggregate comparable telemetry summaries and propose
 smaller allowlisted runners to benchmark. It preserves existing summary fields,
 requires explicit workload identity, and excludes retries and insufficient evidence.
 It does not open PRs, change workflows, or claim measured savings.
 
 See the [advisory pilot guide](examples/runner-optimization.md) for collection,
 candidate configuration, the read-only example workflow, and validation criteria.
-This preview is not included in the existing stable release tags.
+Existing telemetry usage is unchanged; the advisor requires separate, explicit execution.
 
 ### Light Job (Underutilized)
 When your job barely uses the runner:
