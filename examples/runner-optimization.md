@@ -9,6 +9,32 @@ The preview is on `main`, not in the existing `v1.7.5`, `v1`, or `latest` tags.
 Use a reviewed full commit SHA from `main` for a reproducible pilot. The example
 below uses `main` only to make the unreleased preview easy to try.
 
+## Synthetic Demo Without a Pilot Target
+
+When no representative larger-runner job is available, run this isolated fixture
+demo to validate the advisory decision path:
+
+```sh
+python3 local-tests/demo_runner_advisory.py --output-dir /tmp/synthetic-advisory-demo
+```
+
+Or manually dispatch **Synthetic Advisory Demo** in the repository's Actions tab.
+The workflow runs on the standard `ubuntu-latest` label, provisions no paid runners,
+and uploads `synthetic-advisory-demo-not-real-telemetry` with seven-day retention.
+It does not alter release tags or the production candidate allowlist.
+
+The demo fabricates five comparable observations and a fictional smaller runner.
+It checks three scenarios: five observations produce `benchmark_proposed`, four
+produce `insufficient_evidence`, and five with a CPU spike produce
+`no_safe_candidate`. Inputs and reports are explicitly marked synthetic. The
+report's run IDs, capacity, timestamps, and commit identity are fixtures, not
+GitHub measurements; its "independent runs" count means fixture observations only.
+
+This is **not five actual workflow runs**, a benchmark, a measured savings result,
+or proof that the fictional candidate exists. Fixture files deliberately have
+different names and image identity from production summaries; keep demo artifacts
+out of real history ingestion. A real pilot is still needed to demonstrate value.
+
 ## 1. Collect Comparable Runs
 
 Instrument 3-5 representative jobs, initially targeting an oversized larger-runner

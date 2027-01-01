@@ -34,6 +34,28 @@ def candidates():
 
 
 class TestRunnerAdvisory(unittest.TestCase):
+    def test_synthetic_demo_is_labeled_and_checks_three_decisions(self):
+        import importlib.util
+
+        script = Path(__file__).parent / 'local-tests' / 'demo_runner_advisory.py'
+        spec = importlib.util.spec_from_file_location('demo_runner_advisory', script)
+        demo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(demo)
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = demo.generate_demo(directory)
+            self.assertTrue(manifest['synthetic'])
+            self.assertEqual([item['status'] for item in manifest['scenarios']],
+                             ['benchmark_proposed', 'insufficient_evidence', 'no_safe_candidate'])
+            for item in manifest['scenarios']:
+                folder = Path(directory, item['name'])
+                report = json.loads((folder / 'runner-advisory.json').read_text())
+                self.assertTrue(report['synthetic'])
+                self.assertEqual(report['groups'][0]['run_count'], item['fixture_count'])
+                self.assertIn('SYNTHETIC FIXTURE DEMO', (folder / 'runner-advisory.md').read_text())
+                self.assertIn('fabricated', report['notice'])
+                inputs = json.loads((folder / 'synthetic-inputs.json').read_text())
+                self.assertTrue(all(run['synthetic'] for run in inputs))
+
     def runs(self, count=5):
         return [summary(run_id) for run_id in range(1, count + 1)]
 

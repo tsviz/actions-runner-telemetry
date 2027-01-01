@@ -1,0 +1,39 @@
+name: Synthetic Advisory Demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify Advisor and Synthetic Demo
+        run: python3 -m unittest test_optimize_runners
+
+      - name: Generate Labeled Synthetic Fixtures
+        run: |
+          python3 local-tests/demo_runner_advisory.py --output-dir synthetic-demo
+          cat synthetic-demo/synthetic-demo.md >> "$GITHUB_STEP_SUMMARY"
+          cat synthetic-demo/five-comparable-fixtures/runner-advisory.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Synthetic Demo Only
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-advisory-demo-not-real-telemetry
+          path: synthetic-demo/
+          retention-days: 7
+          if-no-files-found: error
